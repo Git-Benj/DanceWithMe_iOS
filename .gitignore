@@ -1,0 +1,29 @@
+# Gradle / Kotlin
+.gradle/
+.kotlin/
+build/
+local.properties
+
+# Xcode (the project is generated from iosApp/project.yml)
+iosApp/*.xcodeproj/
+iosApp/*.xcworkspace/
+xcuserdata/
+DerivedData/
+*.xcuserstate
+
+# secrets
+iosApp/Config/Secrets.xcconfig
+*.p8
+*.p12
+*.mobileprovision
+
+# fastlane / release output
+fastlane/report.xml
+fastlane/README.md
+fastlane/test_output/
+dist/
+*.ipa
+*.dSYM.zip
+
+.DS_Store
+.idea/
