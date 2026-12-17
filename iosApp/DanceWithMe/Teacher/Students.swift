@@ -141,7 +141,7 @@ struct StudentDetailsSheet: View {
                         .foregroundStyle(student.email == nil ? .secondary : .primary)
                         .textSelection(.enabled)
                 }
-                Section("Courses") {
+                Section {
                     ForEach(student.courses, id: \.courseId) { enrolment in
                         Toggle(isOn: Binding(
                             get: { enrolment.paid },
@@ -154,6 +154,8 @@ struct StudentDetailsSheet: View {
                         }
                         .disabled(saving == enrolment.courseId)
                     }
+                } header: {
+                    Text("Courses")
                 } footer: {
                     Text("Switch on when the student has paid.")
                 }
