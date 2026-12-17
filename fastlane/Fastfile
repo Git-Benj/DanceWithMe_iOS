@@ -1,0 +1,46 @@
+# TestFlight upload, run by .github/workflows/release.yml (see RELEASING.md).
+# Signing: Xcode's automatic signing with the App Store Connect API key (-allowProvisioningUpdates),
+# so no certificates or profiles have to be kept anywhere.
+default_platform(:ios)
+
+ROOT = File.expand_path("..", __dir__)
+
+platform :ios do
+  desc "Build the app and upload it to TestFlight"
+  lane :beta do
+    key_path = ENV.fetch("ASC_KEY_PATH")
+    api_key = app_store_connect_api_key(
+      key_id: ENV.fetch("ASC_KEY_ID"),
+      issuer_id: ENV.fetch("ASC_ISSUER_ID"),
+      key_filepath: key_path
+    )
+
+    version = File.read(File.join(ROOT, "version.txt")).strip
+    build_number = ENV["BUILD_NUMBER"] || Time.now.strftime("%Y%m%d%H%M")
+    team = ENV.fetch("APPLE_TEAM_ID")
+    auth = "-allowProvisioningUpdates " \
+           "-authenticationKeyPath #{key_path} " \
+           "-authenticationKeyID #{ENV.fetch('ASC_KEY_ID')} " \
+           "-authenticationKeyIssuerID #{ENV.fetch('ASC_ISSUER_ID')}"
+
+    sh("cd #{ROOT}/iosApp && xcodegen generate")
+
+    build_app(
+      project: File.join(ROOT, "iosApp/DanceWithMe.xcodeproj"),
+      scheme: "DanceWithMe",
+      configuration: "Release",
+      export_method: "app-store",
+      output_directory: File.join(ROOT, "dist"),
+      output_name: "DanceWithMe-v#{version}.ipa",
+      xcargs: "MARKETING_VERSION=#{version} CURRENT_PROJECT_VERSION=#{build_number} " \
+              "DEVELOPMENT_TEAM=#{team} CODE_SIGN_STYLE=Automatic #{auth}",
+      export_xcargs: auth,
+      export_team_id: team
+    )
+
+    upload_to_testflight(
+      api_key: api_key,
+      skip_waiting_for_build_processing: true
+    )
+  end
+end
