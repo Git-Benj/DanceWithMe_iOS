@@ -1,0 +1,18 @@
+// Build settings of the app. Secrets and private addresses go into Config/Secrets.xcconfig
+// (not in git, see Secrets.example.xcconfig); CI writes that file from GitHub secrets.
+// Note: "//" starts a comment in xcconfig files, so URLs are written as https:/$()/host
+
+// The REST service on the Raspberry Pi (same server as the Android app)
+DWM_API_BASE_URL = https:/$()/maternity-drained-spoken.ngrok-free.dev/api/
+// Invite links (https://<server>/join/<code>) always point to the public server
+DWM_INVITE_SERVER_URL = $(DWM_API_BASE_URL)
+DWM_YOUTUBE_API_KEY =
+// Sign in with Google: the iOS OAuth client id, its reversed form (URL scheme)
+// and the "Web application" client id the server checks. Empty = no Google button.
+GOOGLE_IOS_CLIENT_ID =
+GOOGLE_REVERSED_CLIENT_ID = dancewithme-google-not-configured
+GOOGLE_WEB_CLIENT_ID =
+
+DEVELOPMENT_TEAM =
+
+#include? "Secrets.xcconfig"

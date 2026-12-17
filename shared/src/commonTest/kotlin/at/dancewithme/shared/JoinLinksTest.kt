@@ -1,0 +1,49 @@
+package at.dancewithme.shared
+
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlin.test.Test
+
+class JoinLinksTest {
+
+    @Test
+    fun inviteUrlUsesServerOriginNotApiPath() {
+        assertEquals(
+            "https://dance.example.org/join/ABCD2345",
+            JoinLinks.inviteUrl("https://dance.example.org/api/", "ABCD2345")
+        )
+        assertEquals(
+            "http://10.0.2.2:8081/join/ABCD2345",
+            JoinLinks.inviteUrl("http://10.0.2.2:8081/api/", "ABCD2345")
+        )
+    }
+
+    @Test
+    fun codeFromLinksOfBothKinds() {
+        assertEquals("ABCD2345", JoinLinks.codeFrom("https://dance.example.org/join/ABCD2345"))
+        assertEquals("ABCD2345", JoinLinks.codeFrom("https://dance.example.org/join/abcd2345?utm=x"))
+        assertEquals("ABCD2345", JoinLinks.codeFrom("dancewithme://join/ABCD2345"))
+        assertEquals("ABCD2345", JoinLinks.codeFrom("  abcd-2345 "))
+    }
+
+    @Test
+    fun noCodeInOtherLinksOrText() {
+        assertNull(JoinLinks.codeFrom(null))
+        assertNull(JoinLinks.codeFrom(""))
+        assertNull(JoinLinks.codeFrom("dancewithme://callback?code=ABCD2345"))
+        assertNull(JoinLinks.codeFrom("https://dance.example.org/admin/index.html"))
+        assertNull(JoinLinks.codeFrom("https://dance.example.org/join/"))
+        assertNull(JoinLinks.codeFrom("ABCD234"))
+        assertNull(JoinLinks.codeFrom("ABCD2340"))
+    }
+
+    @Test
+    fun inviteTextContainsLinkAndCode() {
+        val text = JoinLinks.inviteText("Ana", "https://x.org/join/ABCD2345", "ABCD2345")
+        assertTrue("courses of Ana" in text)
+        assertTrue("Join teacher" in text)
+        assertTrue("https://x.org/join/ABCD2345" in text)
+        assertTrue("enter: ABCD2345" in text)
+    }
+}
