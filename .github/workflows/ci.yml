@@ -58,9 +58,32 @@ jobs:
             -configuration Debug \
             -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath build/DerivedData \
-            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGN_IDENTITY=- \
             | tee build/xcodebuild.log | grep -E "error:|warning: unre|BUILD (SUCCEEDED|FAILED)|\*\* " || true
           grep -q "BUILD SUCCEEDED" build/xcodebuild.log
+      # Starts the app like a user would, so a crash at launch fails the build
+      - name: Start the app in an iPhone simulator
+        run: |
+          APP=build/DerivedData/Build/Products/Debug-iphonesimulator/DanceWithMe.app
+          mkdir -p build/simulator
+          ditto -c -k --keepParent "$APP" build/simulator/DanceWithMe-simulator.zip
+          UDID=$(xcrun simctl list devices available -j | jq -r '
+            [.devices | to_entries[] | select(.key | contains("iOS")) | .value[] | select(.name | startswith("iPhone"))] | last | .udid // empty')
+          test -n "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl install "$UDID" "$APP"
+          PID=$(xcrun simctl launch "$UDID" at.dancewithme | awk '{print $NF}')
+          sleep 20
+          xcrun simctl io "$UDID" screenshot build/simulator/start.png
+          # simulator apps are processes of the Mac
+          kill -0 "$PID" || { echo "::error::The app stopped after the start"; exit 1; }
+      - name: Upload simulator app and screenshot
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: DanceWithMe-simulator
+          path: build/simulator/
+          if-no-files-found: ignore
       - name: Upload build log
         if: always()
         uses: actions/upload-artifact@v7
