@@ -23,7 +23,9 @@ The app needs a Mac with Xcode 16 or newer and JDK 21:
     cd iosApp && xcodegen generate && open DanceWithMe.xcodeproj
 
 Xcode builds the Kotlin framework itself (build phase "Build shared Kotlin framework").
-Without a Mac, the CI builds the app on GitHub's macOS runners for every pull request.
+Without a Mac, the CI builds the app on GitHub's macOS runners for every pull request and starts it in
+an iPhone simulator. The run's artifact `DanceWithMe-simulator` holds a screenshot and
+`DanceWithMe-simulator.zip`, which runs in the browser on [Appetize](https://appetize.io/upload).
 
 ## Releases
 
