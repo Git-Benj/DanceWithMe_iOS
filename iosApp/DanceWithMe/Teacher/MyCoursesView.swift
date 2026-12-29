@@ -161,13 +161,12 @@ struct CourseEditorView: View {
                                 ForEach(1...7, id: \.self) { Text(Dates.shared.shortDayName(number: Int32($0))).tag($0) }
                             }
                             .labelsHidden()
-                            TextField("19:30", text: $slot.start)
-                                .keyboardType(.numbersAndPunctuation)
-                                .frame(width: 64)
+                            TimeField(label: "From", time: Binding(
+                                get: { slot.start },
+                                set: { $slot.wrappedValue = slot.starting(at: $0) }
+                            ))
                             Text("–")
-                            TextField("20:30", text: $slot.end)
-                                .keyboardType(.numbersAndPunctuation)
-                                .frame(width: 64)
+                            TimeField(label: "To", time: $slot.end)
                             Spacer()
                             Button(role: .destructive) {
                                 slots.removeAll { $0.id == slot.id }
@@ -176,7 +175,7 @@ struct CourseEditorView: View {
                         }
                     }
                     Button("Add weekly time", systemImage: "plus") {
-                        slots.append(EditableSlot(day: 1, start: "", end: ""))
+                        slots.append(EditableSlot(ScheduleForm.shared.nextSlot(slots: slots.map(\.input))))
                     }
                 } header: {
                     Text("Weekly times")
@@ -220,11 +219,11 @@ struct CourseEditorView: View {
         startDate = Self.date(course.startDate) ?? startDate
         endDate = Self.date(course.endDate) ?? endDate
         originalSlots = ScheduleForm.shared.toInputs(slots: course.slotList)
-        slots = originalSlots.map { EditableSlot(day: Int($0.day), start: $0.start, end: $0.end) }
+        slots = originalSlots.map { EditableSlot($0) }
     }
 
     private func save() async {
-        let inputs = slots.map { SlotInput(day: Int32($0.day), start: $0.start, end: $0.end) }
+        let inputs = slots.map(\.input)
         let input = CourseInput(
             name: name,
             teacher: teacher.name,
@@ -287,6 +286,48 @@ struct EditableSlot: Identifiable {
     var day: Int
     var start: String
     var end: String
+
+    init(_ input: SlotInput) {
+        day = Int(input.day)
+        start = input.start
+        end = input.end
+    }
+
+    var input: SlotInput { SlotInput(day: Int32(day), start: start, end: end) }
+
+    /// The end moves along, so the course keeps its length.
+    func starting(at time: String) -> EditableSlot {
+        let moved = ScheduleForm.shared.withStart(slot: input, start: time)
+        var slot = self
+        slot.start = moved.start
+        slot.end = moved.end
+        return slot
+    }
+}
+
+/// A time like "19:30"; tapping it opens the iPhone's time wheel.
+struct TimeField: View {
+    let label: String
+    @Binding var time: String
+
+    var body: some View {
+        DatePicker(label, selection: Binding(
+            get: { Self.formatter.date(from: time) ?? Self.fallback },
+            set: { time = Self.formatter.string(from: $0) }
+        ), displayedComponents: .hourAndMinute)
+            .labelsHidden()
+            // 24 hours, like everywhere in the app
+            .environment(\.locale, Locale(identifier: "en_GB"))
+    }
+
+    private static let formatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "HH:mm"
+        return formatter
+    }()
+
+    private static let fallback = formatter.date(from: "19:00") ?? Date()
 }
 
 /// Teacher or assistant: an app user picked from the list, or just a typed name.

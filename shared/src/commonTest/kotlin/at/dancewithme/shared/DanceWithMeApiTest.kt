@@ -62,6 +62,26 @@ class DanceWithMeApiTest {
     }
 
     @Test
+    fun songsComeFromTheServerWithoutDuplicates() = runTest {
+        val store = MemoryStore(StoredSession("ana@x.at", "secret", "t1", 7, "Ana", "USER").toJson())
+        val (api, requests) = api(store) { request ->
+            when (request.url.encodedPath) {
+                "/api/auth/me" -> HttpStatusCode.OK to """{"id":7,"nickname":"Ana","email":"ana@x.at","role":"USER","teacherMode":false}"""
+                "/api/training/playlists/PL1/songs" -> HttpStatusCode.OK to
+                    """[{"videoId":"aaaaaaaaaaa","title":"Song A"},{"videoId":"bbbbbbbbbbb","title":"Song B"}]"""
+                "/api/training/playlists/PL2/songs" -> HttpStatusCode.OK to """[{"videoId":"aaaaaaaaaaa","title":"Song A"}]"""
+                else -> HttpStatusCode.NotFound to "{}"
+            }
+        }
+        api.autoLogin()
+        val songs = api.songs(listOf("PL1", "PL2"))
+        assertEquals(listOf("Song A", "Song B"), songs.map { it.title })
+        assertEquals("https://i.ytimg.com/vi/aaaaaaaaaaa/mqdefault.jpg", songs.first().thumbnailUrl)
+        assertTrue(requests.all { it.url.host == "example.org" })
+        assertEquals("Bearer t1", requests.last().headers[HttpHeaders.Authorization])
+    }
+
+    @Test
     fun expiredTokenIsRenewedOnce() = runTest {
         val store = MemoryStore(
             StoredSession("ana@x.at", "secret", "old", 7, "Ana", "USER").toJson()

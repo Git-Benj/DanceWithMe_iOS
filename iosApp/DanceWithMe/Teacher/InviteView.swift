@@ -2,15 +2,13 @@ import CoreImage.CIFilterBuiltins
 import Shared
 import SwiftUI
 
-/// The teacher's invite: QR code, code, link; share, copy, e-mail; new code.
+/// The teacher's invite: QR code, code, link; share, copy; new code.
 struct InviteView: View {
     @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.openURL) private var openURL
 
     @State private var invite: TeacherInvite?
     @State private var error: String?
-    @State private var emails = ""
     @State private var confirmRenew = false
 
     var body: some View {
@@ -55,31 +53,6 @@ struct InviteView: View {
                             .buttonStyle(.bordered)
                         }
 
-                        Divider().padding(.vertical, 8)
-
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text("Invite by e-mail").font(.headline)
-                            TextField("anna@example.com, ben@example.com", text: $emails)
-                                .keyboardType(.emailAddress)
-                                .textInputAutocapitalization(.never)
-                                .autocorrectionDisabled()
-                                .textFieldStyle(.roundedBorder)
-                            Text("Opens your mail app with the invitation filled in. You can still add people there.")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                            Button {
-                                if let mail = Self.mailURL(emails: emails, subject: "Dance courses with \(invite.teacher)", body: text) {
-                                    openURL(mail) { opened in
-                                        if !opened { app.show("No mail app found. Use \"Share link\" instead.") }
-                                    }
-                                }
-                            } label: {
-                                Label("Write e-mail", systemImage: "envelope")
-                            }
-                            .buttonStyle(.bordered)
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-
                         Button("New code (old links stop working)") { confirmRenew = true }
                             .font(.footnote)
                             .padding(.top, 8)
@@ -102,7 +75,7 @@ struct InviteView: View {
                 Button("New code", role: .destructive) { Task { await load(renew: true) } }
                 Button("Cancel", role: .cancel) {}
             } message: {
-                Text("Links, QR codes and e-mails you already sent stop working. Students who already joined stay.")
+                Text("Links and QR codes you already sent stop working. Students who already joined stay.")
             }
         }
     }
@@ -124,17 +97,5 @@ struct InviteView: View {
         guard let output = filter.outputImage?.transformed(by: CGAffineTransform(scaleX: 10, y: 10)),
               let cg = CIContext().createCGImage(output, from: output.extent) else { return nil }
         return UIImage(cgImage: cg)
-    }
-
-    static func mailURL(emails: String, subject: String, body: String) -> URL? {
-        let recipients = emails
-            .components(separatedBy: CharacterSet(charactersIn: ",; \n"))
-            .map { $0.trimmingCharacters(in: .whitespaces) }
-            .filter { $0.contains("@") }
-        var components = URLComponents()
-        components.scheme = "mailto"
-        components.path = recipients.joined(separator: ",")
-        components.queryItems = [URLQueryItem(name: "subject", value: subject), URLQueryItem(name: "body", value: body)]
-        return components.url
     }
 }

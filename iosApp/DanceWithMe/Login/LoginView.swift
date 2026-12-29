@@ -50,7 +50,7 @@ private struct LoginForm: View {
     var body: some View {
         Form {
             Section {
-                AuthHeader(title: "DanceWithMe", subtitle: "Log in to see your courses and the salsa events in Graz")
+                AuthHeader(title: "2 Tiempo", subtitle: "Log in to see your courses and the salsa events in Graz")
             }
             Section {
                 TextField("E-mail", text: $email)

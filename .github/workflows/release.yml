@@ -73,7 +73,6 @@ jobs:
       - name: Write build secrets
         if: steps.secrets.outputs.ready == 'true'
         env:
-          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
           GOOGLE_IOS_CLIENT_ID: ${{ vars.GOOGLE_IOS_CLIENT_ID }}
           GOOGLE_REVERSED_CLIENT_ID: ${{ vars.GOOGLE_REVERSED_CLIENT_ID }}
           GOOGLE_WEB_CLIENT_ID: ${{ vars.GOOGLE_WEB_CLIENT_ID }}
@@ -83,7 +82,6 @@ jobs:
         shell: bash
         run: |
           {
-            echo "DWM_YOUTUBE_API_KEY = $YOUTUBE_API_KEY"
             [ -n "$GOOGLE_IOS_CLIENT_ID" ] && echo "GOOGLE_IOS_CLIENT_ID = $GOOGLE_IOS_CLIENT_ID"
             [ -n "$GOOGLE_REVERSED_CLIENT_ID" ] && echo "GOOGLE_REVERSED_CLIENT_ID = $GOOGLE_REVERSED_CLIENT_ID"
             [ -n "$GOOGLE_WEB_CLIENT_ID" ] && echo "GOOGLE_WEB_CLIENT_ID = $GOOGLE_WEB_CLIENT_ID"

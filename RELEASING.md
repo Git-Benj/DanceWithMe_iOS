@@ -20,7 +20,6 @@ GitHub › Settings › Environments › `release`:
 | Secret | `ASC_KEY_ID` | App Store Connect › Users and Access › Integrations › API key id (role Admin, for cloud signing) |
 | Secret | `ASC_ISSUER_ID` | Issuer id on the same page |
 | Secret | `ASC_KEY_P8` | The downloaded `.p8` file, base64: `base64 -i AuthKey_XXXX.p8` (PowerShell: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("AuthKey_XXXX.p8"))`) |
-| Secret | `YOUTUBE_API_KEY` | Same key as the Android app |
 | Variable | `APPLE_TEAM_ID` | Membership › Team ID |
 | Variable | `API_BASE_URL` | Optional, default is the ngrok address of the Pi |
 | Variable | `GOOGLE_IOS_CLIENT_ID` | Optional: OAuth client of type iOS (Google Cloud console) |

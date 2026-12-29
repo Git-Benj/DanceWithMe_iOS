@@ -4,7 +4,7 @@ import io.ktor.http.Url
 
 /**
  * Course invite links: https://<server>/join/<code> (QR codes, messages, e-mails)
- * and dancewithme://join/<code> (the "Open in DanceWithMe" button of the join web page).
+ * and dancewithme://join/<code> (the "Open in 2 Tiempo" button of the join web page).
  * Codes are 8 characters without look-alikes (no 0/O, 1/I/L), the same rules as the server.
  */
 object JoinLinks {
@@ -47,7 +47,7 @@ object JoinLinks {
 
     /** Text for e-mails and messages. */
     fun inviteText(teacherName: String, url: String, code: String): String =
-        "You're invited to the dance courses of $teacherName on DanceWithMe.\n\n" +
+        "You're invited to the dance courses of $teacherName on 2 Tiempo.\n\n" +
             "Tap the link to add the courses to your schedule:\n$url\n\n" +
             "Or open the app, go to Schedule, tap \"Join teacher\" and enter: $code"
 }

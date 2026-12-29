@@ -24,8 +24,6 @@ enum AppConfig {
         return url.isEmpty ? apiBaseURL : url
     }
 
-    static var youTubeApiKey: String { value("DWMYouTubeApiKey") }
-
     /// Sign in with Google: the iOS OAuth client id; empty = no Google button.
     static var googleClientID: String { value("GIDClientID") }
 

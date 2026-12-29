@@ -91,47 +91,6 @@ object MusicBpmConfig {
         config?.tracks?.firstOrNull { it.videoId == videoId }?.bpm ?: config?.defaultBpm ?: 120
 }
 
-/** Songs of YouTube playlists (YouTube Data API v3). */
-object YouTubePlaylists {
-
-    /** at most 4 pages of 50 = 200 songs per playlist */
-    const val MAX_PAGES = 4
-
-    @Serializable
-    internal data class Page(val items: List<Item>? = null, val nextPageToken: String? = null)
-
-    @Serializable
-    internal data class Item(val snippet: Snippet? = null, val contentDetails: ContentDetails? = null)
-
-    @Serializable
-    internal data class Snippet(val title: String? = null, val thumbnails: Thumbnails? = null)
-
-    @Serializable
-    internal data class Thumbnails(val medium: Thumbnail? = null, val default: Thumbnail? = null)
-
-    @Serializable
-    internal data class Thumbnail(val url: String? = null)
-
-    @Serializable
-    internal data class ContentDetails(val videoId: String? = null)
-
-    /** Skips deleted / private videos (no thumbnail) and broken entries. */
-    internal fun parseItems(page: Page?): List<YouTubeTrack> =
-        page?.items.orEmpty().mapNotNull { item ->
-            val videoId = item.contentDetails?.videoId?.trim()?.takeIf { it.isNotEmpty() } ?: return@mapNotNull null
-            val thumbnail = item.snippet?.thumbnails?.let { it.medium ?: it.default }?.url ?: return@mapNotNull null
-            YouTubeTrack(
-                videoId = videoId,
-                title = item.snippet.title?.ifBlank { null } ?: "YouTube video",
-                thumbnailUrl = thumbnail
-            )
-        }
-
-    /** for tests: one page of the YouTube answer */
-    fun parsePage(json: String): List<YouTubeTrack> =
-        parseItems(runCatching { lenientJson.decodeFromString(Page.serializer(), json) }.getOrNull())
-}
-
 internal val lenientJson = Json {
     ignoreUnknownKeys = true
     coerceInputValues = true
