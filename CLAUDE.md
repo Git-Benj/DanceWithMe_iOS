@@ -5,7 +5,7 @@ Aufbau: Kotlin Multiplatform für die Logik, SwiftUI für die Oberfläche.
 
 - `shared/`: KMP-Modul (Paket `at.dancewithme.shared`): Server-Aufrufe (`DanceWithMeApi`, Ktor), Login und Token-Erneuerung, Modelle, reine Logik (Wochenraster, Einladungscodes, Kursfarben, Nachrichten, Tempo, Formularprüfung). Für iOS als Framework `Shared`, für Tests auf der JVM.
 - `iosApp/`: SwiftUI-App. Das Xcode-Projekt wird aus `iosApp/project.yml` mit XcodeGen erzeugt (`cd iosApp && xcodegen generate`) und ist nicht im Git.
-- `iosApp/Config/*.xcconfig`: Server-Adresse, YouTube-Schlüssel, Google-Client-IDs; Geheimes in `Config/Secrets.xcconfig` (nicht im Git, Vorlage `Secrets.example.xcconfig`).
+- `iosApp/Config/*.xcconfig`: Server-Adresse, Google-Client-IDs; Geheimes in `Config/Secrets.xcconfig` (nicht im Git, Vorlage `Secrets.example.xcconfig`).
 
 ## Prüfen
 
@@ -23,6 +23,8 @@ Swift lässt sich nur auf einem Mac bauen; das erledigt die CI (`.github/workflo
 - `AppModel.swift`: hält `DanceWithMeApi`, Login-Zustand, offenen Tab, Einladungscode aus Links (`dancewithme://join/<Code>`), Hinweise (Toast)
 - `Support/KeychainStore.swift`: Login im Schlüsselbund (`SessionStore` aus `shared`)
 - `Schedule/`, `Training/`, `Profile/`, `Teacher/`: die Bildschirme wie in der Android-App
+- Songs der Playlists kommen vom Server (`GET /api/training/playlists/{id}/songs`); die App hat keinen YouTube-Schlüssel, weil ihr Build öffentlich ist.
+- Die App heißt für Benutzer „2 Tiempo“; `DanceWithMe` bleibt der Projektname.
 - Fotos lädt `Common/PersonAvatar.swift` (`PhotoLoader`) selbst mit Token; Foto-Upload in `ProfileView` (Multipart). Alle anderen Server-Aufrufe laufen über `DanceWithMeApi`.
 
 ## Regeln

@@ -454,48 +454,13 @@ class DanceWithMeApi(
         return Training.parseVideos(body)
     }
 
-    /** Songs of YouTube playlists (YouTube Data API, [apiKey] from the app's settings). */
+    /** Songs of YouTube playlists; the server reads them, so the app needs no YouTube key. */
     @Throws(Exception::class)
-    suspend fun youTubeSongs(playlistIds: List<String>, apiKey: String): List<YouTubeTrack> =
-        playlistIds.flatMap { youTubePlaylist(it, apiKey) }.distinctBy { it.videoId }
-
-    private suspend fun youTubePlaylist(playlistId: String, apiKey: String): List<YouTubeTrack> {
-        if (apiKey.isBlank()) throw ApiException("No YouTube API key in this build")
-        val tracks = mutableListOf<YouTubeTrack>()
-        var pageToken: String? = null
-        var page = 0
-        do {
-            val response = try {
-                client.request {
-                    method = HttpMethod.Get
-                    url("https://www.googleapis.com/youtube/v3/playlistItems")
-                    parameter("part", "snippet,contentDetails")
-                    parameter("playlistId", playlistId)
-                    parameter("maxResults", 50)
-                    parameter("key", apiKey)
-                    pageToken?.let { parameter("pageToken", it) }
-                }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                throw ApiException("YouTube cannot be reached")
-            }
-            if (!response.status.isSuccess()) {
-                throw ApiException(
-                    if (response.status.value == 404) "YouTube playlist $playlistId not found (is it private?)"
-                    else "YouTube answered HTTP ${response.status.value}",
-                    response.status.value
-                )
-            }
-            val parsed = runCatching {
-                lenientJson.decodeFromString(YouTubePlaylists.Page.serializer(), response.bodyAsText())
-            }.getOrNull()
-            tracks += YouTubePlaylists.parseItems(parsed)
-            pageToken = parsed?.nextPageToken
-            page++
-        } while (pageToken != null && page < YouTubePlaylists.MAX_PAGES)
-        return tracks
-    }
+    suspend fun songs(playlistIds: List<String>): List<YouTubeTrack> =
+        playlistIds
+            .flatMap { call<List<PlaylistSong>>(HttpMethod.Get, "training/playlists/$it/songs") }
+            .distinctBy { it.videoId }
+            .map { YouTubeTrack(it.videoId, it.title, "https://i.ytimg.com/vi/${it.videoId}/mqdefault.jpg") }
 
     private fun userId(): Long = session?.userId ?: throw ApiException("Not logged in", 401)
 

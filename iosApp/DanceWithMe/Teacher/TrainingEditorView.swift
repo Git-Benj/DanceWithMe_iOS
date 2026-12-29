@@ -143,9 +143,8 @@ struct TrainingEditorView: View {
     private func loadSongs() async {
         guard content != nil else { return }
         do {
-            songs = try await app.api.youTubeSongs(
-                playlistIds: Training.shared.playlistIdsFor(style: style, content: content),
-                apiKey: AppConfig.youTubeApiKey
+            songs = try await app.api.songs(
+                playlistIds: Training.shared.playlistIdsFor(style: style, content: content)
             )
             songsError = nil
         } catch {

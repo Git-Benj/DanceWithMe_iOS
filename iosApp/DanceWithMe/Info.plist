@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-	<string>DanceWithMe</string>
+	<string>2 Tiempo</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -43,8 +43,6 @@
 	<string>$(DWM_API_BASE_URL)</string>
 	<key>DWMInviteServerURL</key>
 	<string>$(DWM_INVITE_SERVER_URL)</string>
-	<key>DWMYouTubeApiKey</key>
-	<string>$(DWM_YOUTUBE_API_KEY)</string>
 	<key>GIDClientID</key>
 	<string>$(GOOGLE_IOS_CLIENT_ID)</string>
 	<key>GIDServerClientID</key>
@@ -59,9 +57,9 @@
 		<true/>
 	</dict>
 	<key>NSCalendarsWriteOnlyAccessUsageDescription</key>
-	<string>DanceWithMe adds dance events to your calendar when you tap "Calendar".</string>
+	<string>2 Tiempo adds dance events to your calendar when you tap "Calendar".</string>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>Debug builds can talk to a DanceWithMe server on your network.</string>
+	<string>Debug builds can talk to a 2 Tiempo server on your network.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

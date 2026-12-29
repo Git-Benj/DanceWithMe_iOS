@@ -280,5 +280,9 @@ data class TrainingVideo(
     val embedUrl: String get() = "https://www.tiktok.com/embed/v2/$id"
 }
 
+/** A song as GET training/playlists/{playlistId}/songs returns it. */
+@Serializable
+internal data class PlaylistSong(val videoId: String, val title: String)
+
 /** A song of a YouTube playlist. */
 data class YouTubeTrack(val videoId: String, val title: String, val thumbnailUrl: String)

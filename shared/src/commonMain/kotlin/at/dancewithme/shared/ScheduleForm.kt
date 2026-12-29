@@ -49,6 +49,24 @@ object ScheduleForm {
             Dates.dayNumber(slot.dayOfWeek)?.let { SlotInput(it, formatTime(slot.startTime), formatTime(slot.endTime)) }
         }
 
+    /** A new start time moves the end too, so the course keeps its length (at the latest until 23:59). */
+    fun withStart(slot: SlotInput, start: String): SlotInput {
+        val newStart = parseTime(start)?.let(::minutes) ?: return slot.copy(start = start)
+        val from = parseTime(slot.start)?.let(::minutes)
+        val to = parseTime(slot.end)?.let(::minutes)
+        val length = if (from != null && to != null && to > from) to - from else DEFAULT_LENGTH
+        val end = minOf(newStart + length, 23 * 60 + 59)
+        return slot.copy(start = formatTime(start), end = "${Dates.pad2(end / 60)}:${Dates.pad2(end % 60)}")
+    }
+
+    /** "Add weekly time": the same time on the next day; the first one is Monday 19:00–20:00. */
+    fun nextSlot(slots: List<SlotInput>): SlotInput =
+        slots.lastOrNull()?.let { it.copy(day = it.day % 7 + 1) } ?: SlotInput(1, "19:00", "20:00")
+
+    private const val DEFAULT_LENGTH = 60
+
+    private fun minutes(time: LocalTime): Int = time.hour * 60 + time.minute
+
     /** trimmed, without empty fields and without anyone listed twice */
     fun assistantsToSend(assistants: List<PersonRef>): List<PersonRef> =
         assistants

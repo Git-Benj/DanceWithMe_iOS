@@ -41,7 +41,7 @@ class JoinLinksTest {
     @Test
     fun inviteTextContainsLinkAndCode() {
         val text = JoinLinks.inviteText("Ana", "https://x.org/join/ABCD2345", "ABCD2345")
-        assertTrue("courses of Ana" in text)
+        assertTrue("courses of Ana on 2 Tiempo" in text)
         assertTrue("Join teacher" in text)
         assertTrue("https://x.org/join/ABCD2345" in text)
         assertTrue("enter: ABCD2345" in text)

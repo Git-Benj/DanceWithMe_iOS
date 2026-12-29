@@ -107,7 +107,7 @@ final class TrainingModel: ObservableObject {
         loadedPlaylists[style] = playlists
         songs[style] = .loading
         do {
-            let tracks = try await api.youTubeSongs(playlistIds: playlists, apiKey: AppConfig.youTubeApiKey)
+            let tracks = try await api.songs(playlistIds: playlists)
             songs[style] = .loaded(tracks)
         } catch {
             songs[style] = .failed(errorText(error))

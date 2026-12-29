@@ -90,4 +90,21 @@ class ScheduleFormTest {
         assertEquals(listOf(PersonRef(9, "Ben")), course.assistantList)
         assertEquals(emptyList<PersonRef>(), AdminCourse(2, "Son", "2026-01-01", "2026-03-01").assistantList)
     }
+
+    @Test
+    fun newStartKeepsTheLength() {
+        val slot = SlotInput(2, "19:30", "20:25")
+        assertEquals(SlotInput(2, "18:00", "18:55"), ScheduleForm.withStart(slot, "18:00"))
+        assertEquals("23:59", ScheduleForm.withStart(slot, "23:30").end)
+        // no usable end yet: one hour
+        assertEquals("19:00", ScheduleForm.withStart(slot.copy(start = "", end = ""), "18:00").end)
+    }
+
+    @Test
+    fun nextWeeklyTimeIsTheSameTimeOnTheNextDay() {
+        assertEquals(SlotInput(1, "19:00", "20:00"), ScheduleForm.nextSlot(emptyList()))
+        val tuesday = SlotInput(2, "19:30", "20:25")
+        assertEquals(tuesday.copy(day = 3), ScheduleForm.nextSlot(listOf(tuesday)))
+        assertEquals(1, ScheduleForm.nextSlot(listOf(tuesday.copy(day = 7))).day)
+    }
 }

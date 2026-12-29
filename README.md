@@ -19,7 +19,7 @@ Tests of the shared module run anywhere (also Windows/Linux):
 The app needs a Mac with Xcode 16 or newer and JDK 21:
 
     brew install xcodegen
-    cp iosApp/Config/Secrets.example.xcconfig iosApp/Config/Secrets.xcconfig   # fill in the YouTube key
+    cp iosApp/Config/Secrets.example.xcconfig iosApp/Config/Secrets.xcconfig   # optional: Google login, team id
     cd iosApp && xcodegen generate && open DanceWithMe.xcodeproj
 
 Xcode builds the Kotlin framework itself (build phase "Build shared Kotlin framework").
