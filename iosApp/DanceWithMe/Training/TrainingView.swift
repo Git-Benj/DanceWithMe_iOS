@@ -14,20 +14,17 @@ struct TrainingView: View {
         NavigationStack {
             ScrollView {
                 LazyVGrid(columns: columns, spacing: 12) {
-                    ForEach(Training.shared.styles, id: \.name) { style in
-                        NavigationLink(value: style.name) {
+                    ForEach(Training.shared.stylesOf(content: model.content), id: \.code) { style in
+                        NavigationLink(value: style.code) {
                             VStack(alignment: .leading, spacing: 0) {
                                 DanceStyleArt(style: style.name, dotSize: 10)
                                     .frame(height: 110)
-                                VStack(alignment: .leading, spacing: 4) {
-                                    Text(style.name).font(.headline).foregroundStyle(.primary)
-                                    Text(style.about)
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-                                        .lineLimit(2, reservesSpace: true)
-                                        .multilineTextAlignment(.leading)
-                                }
-                                .padding(12)
+                                Text(style.about)
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                    .lineLimit(3, reservesSpace: true)
+                                    .multilineTextAlignment(.leading)
+                                    .padding(12)
                             }
                             .background(Color(.secondarySystemBackground))
                             .clipShape(RoundedRectangle(cornerRadius: 16))
@@ -39,8 +36,8 @@ struct TrainingView: View {
             }
             .navigationTitle("Choose your dance style")
             .navigationBarTitleDisplayMode(.inline)
-            .navigationDestination(for: String.self) { name in
-                if let style = Training.shared.styles.first(where: { $0.name == name }) {
+            .navigationDestination(for: String.self) { code in
+                if let style = Training.shared.stylesOf(content: model.content).first(where: { $0.code == code }) {
                     StyleDetailView(style: style, model: model)
                 }
             }
@@ -141,13 +138,13 @@ private struct StyleDetailView: View {
                     .padding(.horizontal)
 
                 SectionTitle("Music Playlist")
-                switch model.songs[style.name] ?? .loading {
+                switch model.songs[style.code] ?? .loading {
                 case .loading:
                     ProgressView().padding(.horizontal)
                 case .failed(let message):
                     HStack {
                         Text("Could not load songs: \(message)").foregroundStyle(.red)
-                        Button("Retry") { Task { await model.loadSongs(style: style.name, api: app.api, force: true) } }
+                        Button("Retry") { Task { await model.loadSongs(style: style.code, api: app.api, force: true) } }
                     }
                     .padding(.horizontal)
                 case .loaded(let tracks):
@@ -169,13 +166,13 @@ private struct StyleDetailView: View {
                 }
 
                 SectionTitle("Videos").padding(.top, 20)
-                let shorts = Training.shared.videosOf(style: style.name, videos: model.videos)
+                let shorts = Training.shared.videosOf(style: style.code, videos: model.videos)
                 if model.videosLoading {
                     ProgressView().padding(.horizontal)
                 } else if let error = model.videoError {
                     Text("Could not load TikTok videos: \(error)").foregroundStyle(.red).padding(.horizontal)
                 } else if shorts.isEmpty {
-                    Text("No videos found for #\(style.name).").foregroundStyle(.secondary).padding(.horizontal)
+                    Text("No videos found for #\(style.code.lowercased()).").foregroundStyle(.secondary).padding(.horizontal)
                 } else {
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 12)], spacing: 12) {
                         ForEach(shorts, id: \.id) { short in
@@ -188,7 +185,7 @@ private struct StyleDetailView: View {
             .padding(.bottom, 32)
         }
         .navigationTitle(style.name)
-        .task(id: model.content) { await model.loadSongs(style: style.name, api: app.api) }
+        .task(id: model.content) { await model.loadSongs(style: style.code, api: app.api) }
         .sheet(item: $song) { track in
             MusicPlayerSheet(track: track, tempo: model.tempo(track.videoId))
         }

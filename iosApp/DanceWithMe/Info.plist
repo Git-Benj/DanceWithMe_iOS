@@ -58,6 +58,8 @@
 	</dict>
 	<key>NSCalendarsWriteOnlyAccessUsageDescription</key>
 	<string>2 Tiempo adds dance events to your calendar when you tap "Calendar".</string>
+	<key>NSCameraUsageDescription</key>
+	<string>2 Tiempo uses the camera to read a teacher's QR code or invite code.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Debug builds can talk to a 2 Tiempo server on your network.</string>
 	<key>UIApplicationSceneManifest</key>

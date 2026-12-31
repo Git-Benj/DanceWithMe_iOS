@@ -7,8 +7,6 @@ struct TrainingEditorView: View {
     @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
 
-    private static let styles = ["BACHATA", "CASINO", "SON", "TIMBA", "AFRO"]
-
     @State private var style = "BACHATA"
     @State private var content: TrainingContent?
     @State private var songs: [YouTubeTrack] = []
@@ -21,14 +19,15 @@ struct TrainingEditorView: View {
 
     var body: some View {
         let styleContent = content?.forStyle(style: style)
-        let label = style.capitalized
+        let styles = Training.shared.stylesOf(content: content)
+        let label = styles.first { $0.code == style }?.name ?? style.capitalized
         NavigationStack {
             List {
                 Section {
                     Picker("Style", selection: $style) {
-                        ForEach(Self.styles, id: \.self) { Text($0.capitalized).tag($0) }
+                        ForEach(styles, id: \.code) { Text($0.name).tag($0.code) }
                     }
-                    .pickerStyle(.segmented)
+                    .pickerStyle(.menu)
                 }
                 if let error {
                     Section { Text(error).foregroundStyle(.red) }
@@ -135,6 +134,9 @@ struct TrainingEditorView: View {
         do {
             content = try await app.api.trainingContent()
             error = nil
+            // the selected style may have been removed on the admin page
+            let styles = Training.shared.stylesOf(content: content)
+            if !styles.contains(where: { $0.code == style }), let first = styles.first { style = first.code }
         } catch {
             self.error = errorText(error)
         }

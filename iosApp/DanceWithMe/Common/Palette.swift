@@ -87,7 +87,7 @@ struct CourseBadge: View {
     }
 }
 
-/// The style's colour with its basic step: one dot per count (big = step, small = tap, ring = pause).
+/// The style's name on its colour, with its basic step: one dot per count (big = step, small = tap, ring = pause).
 struct DanceStyleArt: View {
     let style: String
     var dotSize: CGFloat = 14
@@ -98,9 +98,14 @@ struct DanceStyleArt: View {
         ZStack {
             LinearGradient(colors: [color, color.opacity(0.65)], startPoint: .topLeading, endPoint: .bottomTrailing)
             VStack(spacing: 8) {
-                Text(style.prefix(1).uppercased())
-                    .font(.system(size: 44, weight: .bold))
-                    .foregroundStyle(.white.opacity(0.9))
+                Text(style)
+                    .font(dotSize < 14 ? .title2.bold() : .title.bold())
+                    .foregroundStyle(.white)
+                    .multilineTextAlignment(.center)
+                    // one long word gets smaller instead of being split
+                    .lineLimit(style.contains(" ") ? 2 : 1)
+                    .minimumScaleFactor(0.6)
+                    .padding(.horizontal, 8)
                 HStack(spacing: dotSize / 3) {
                     ForEach(Array(steps.enumerated()), id: \.offset) { index, kind in
                         VStack(spacing: 2) {

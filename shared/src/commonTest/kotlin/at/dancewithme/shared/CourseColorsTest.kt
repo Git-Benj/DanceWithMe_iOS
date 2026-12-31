@@ -20,6 +20,11 @@ class CourseColorsTest {
     }
 
     @Test
+    fun laSalsaIsNotCasino() {
+        assertNotEquals(CourseColors.colorIndex("Casino"), CourseColors.colorIndex("LA Salsa"))
+    }
+
+    @Test
     fun sonOnlyAsAWord() {
         assertEquals(CourseColors.colorIndex("Son"), CourseColors.colorIndex("Son Montuno"))
         // "Sonia's class" is not Son: falls back to the name colour, which is stable

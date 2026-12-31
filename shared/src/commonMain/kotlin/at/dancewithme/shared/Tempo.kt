@@ -143,7 +143,7 @@ object DanceSteps {
         val t = StepKind.TAP
         return when (style.lowercase()) {
             // salsa on 1: step 1-2-3, pause 4, step 5-6-7, pause 8
-            "casino", "timba", "salsa" -> listOf(s, s, s, p, s, s, s, p)
+            "casino", "timba", "salsa", "la salsa" -> listOf(s, s, s, p, s, s, s, p)
             // son is danced contratiempo: pause on 1 and 5
             "son" -> listOf(p, s, s, s, p, s, s, s)
             // bachata: three steps and a tap, twice
