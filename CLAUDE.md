@@ -24,6 +24,8 @@ Swift lässt sich nur auf einem Mac bauen; das erledigt die CI (`.github/workflo
 - `Support/KeychainStore.swift`: Login im Schlüsselbund (`SessionStore` aus `shared`)
 - `Schedule/`, `Training/`, `Profile/`, `Teacher/`: die Bildschirme wie in der Android-App
 - Songs der Playlists kommen vom Server (`GET /api/training/playlists/{id}/songs`); die App hat keinen YouTube-Schlüssel, weil ihr Build öffentlich ist.
+- Tanzstile (Name, Beschreibung, Reihenfolge) kommen vom Server (`Training.stylesOf`), `defaultStyles` nur bis zur Antwort.
+- `Schedule/InviteScannerView.swift`: Kamera liest QR-Code oder geschriebenen Einladungscode (VisionKit, nur auf echten iPhones, nicht im Simulator).
 - Die App heißt für Benutzer „2 Tiempo“; `DanceWithMe` bleibt der Projektname.
 - Fotos lädt `Common/PersonAvatar.swift` (`PhotoLoader`) selbst mit Token; Foto-Upload in `ProfileView` (Multipart). Alle anderen Server-Aufrufe laufen über `DanceWithMeApi`.
 

@@ -12,6 +12,7 @@ object CourseColors {
     /** first match wins: "rueda de casino" is Rueda, not Casino */
     private val styles = listOf(
         "rueda" to 9,
+        "la salsa" to 5,
         "casino" to 0,
         "salsa" to 0,
         "bachata" to 1,

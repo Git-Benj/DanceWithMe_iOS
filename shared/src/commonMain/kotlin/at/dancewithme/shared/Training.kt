@@ -14,18 +14,35 @@ data class SongTempo(
     val setByTeacher: Boolean
 )
 
-/** A dance style of the Training tab. */
-data class DanceStyle(val name: String, val about: String)
+/** A dance style of the Training tab; edited on the server's admin page. */
+data class DanceStyle(
+    /** "CASINO": key for playlists and videos, also the TikTok hashtag */
+    val code: String,
+    val name: String,
+    val about: String
+)
 
 object Training {
 
-    val styles: List<DanceStyle> = listOf(
-        DanceStyle("Bachata", "Footwork, body movement and musicality"),
-        DanceStyle("Casino", "Cuban salsa combinations and partnerwork"),
-        DanceStyle("Son", "Classic Cuban timing and elegance"),
-        DanceStyle("Timba", "Energy, rhythm changes and modern sabor"),
-        DanceStyle("Afro", "Body isolation, roots and movement quality")
+    /** shown until the server answered */
+    val defaultStyles: List<DanceStyle> = listOf(
+        DanceStyle("BACHATA", "Bachata", "Dominican dance with very close body contact"),
+        DanceStyle("CASINO", "Casino", "Cuban salsa, danced in circles around each other"),
+        DanceStyle("SON", "Son", "The Cuban root of salsa, calm and elegant"),
+        DanceStyle("TIMBA", "Timba", "Modern Cuban style, fast and full of energy"),
+        DanceStyle("AFRO", "Afro", "Afro-Cuban dances that move the whole body")
     )
+
+    /** The styles of the server in the order of its admin page; the default ones without an answer. */
+    fun stylesOf(content: TrainingContent?): List<DanceStyle> =
+        content?.styles.orEmpty().map { style ->
+            val default = defaultStyles.firstOrNull { it.code.equals(style.style, ignoreCase = true) }
+            DanceStyle(
+                code = style.style,
+                name = style.name ?: default?.name ?: style.style.lowercase().replaceFirstChar { it.uppercase() },
+                about = style.about ?: default?.about.orEmpty()
+            )
+        }.ifEmpty { defaultStyles }
 
     /** Tempo of a song: the teacher's setting, else the bundled list, else 120 BPM. */
     fun tempoFor(videoId: String, content: TrainingContent?): SongTempo =

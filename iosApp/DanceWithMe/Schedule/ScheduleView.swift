@@ -12,6 +12,8 @@ struct ScheduleView: View {
     @State private var eventsError = false
     @State private var selected: ScheduleSlot?
     @State private var joinTeacher = false
+    /// typed in or scanned; offered once the sheet is closed
+    @State private var joinCode: String?
 
     var body: some View {
         NavigationStack {
@@ -23,8 +25,13 @@ struct ScheduleView: View {
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                         Spacer()
-                        Button("Join teacher") { joinTeacher = true }
-                            .font(.subheadline)
+                        Button { joinTeacher = true } label: {
+                            Label("Join teacher", systemImage: "person.badge.plus")
+                                .font(.subheadline.weight(.semibold))
+                                .fixedSize()
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .buttonBorderShape(.capsule)
                     }
                     .padding(.horizontal)
 
@@ -70,10 +77,13 @@ struct ScheduleView: View {
             .sheet(item: $selected) { slot in
                 CourseDetailsSheet(slot: currentVersion(of: slot), onChanged: { Task { await loadSchedule() } })
             }
-            .sheet(isPresented: $joinTeacher) {
+            .sheet(isPresented: $joinTeacher, onDismiss: {
+                if let code = joinCode { app.pendingInvite = code }
+                joinCode = nil
+            }) {
                 JoinTeacherCodeSheet { code in
+                    joinCode = code
                     joinTeacher = false
-                    app.pendingInvite = code
                 }
             }
         }

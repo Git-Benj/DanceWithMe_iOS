@@ -237,7 +237,9 @@ data class TrainingTikTok(val id: Long, val videoId: String, val url: String, va
 data class StyleContent(
     val style: String,
     val playlists: List<TrainingPlaylist>? = null,
-    val tiktoks: List<TrainingTikTok>? = null
+    val tiktoks: List<TrainingTikTok>? = null,
+    val name: String? = null,
+    @SerialName("description") val about: String? = null
 ) {
     val playlistList: List<TrainingPlaylist> get() = playlists.orEmpty()
     val tiktokList: List<TrainingTikTok> get() = tiktoks.orEmpty()

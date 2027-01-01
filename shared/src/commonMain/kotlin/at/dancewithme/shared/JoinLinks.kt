@@ -45,6 +45,26 @@ object JoinLinks {
         return normalizeCode(segments.getOrNull(joinIndex + 1))
     }
 
+    /**
+     * The code in text the camera read (poster, screen, handwriting): an invite link, or a word that
+     * looks like a code. Only capitals count, as codes are always shown that way, and only with a
+     * digit, else words like "STUDENTS" would match. The few codes without one: QR, link or typing.
+     */
+    fun codeFromScan(text: String): String? {
+        Regex("join/([A-Za-z0-9]{$CODE_LENGTH})(?![A-Za-z0-9])").find(text)
+            ?.let { normalizeCode(it.groupValues[1]) }
+            ?.let { return it }
+
+        val lines = text.lines().map { it.trim() }.filter { it.isNotEmpty() }
+        val words = lines.flatMap { line -> line.split(Regex("[^A-Za-z0-9]+")) }
+        // "A B C D 2 3 4 5": wide letter spacing can be read as spaces
+        val joined = lines.map { line -> line.filterNot { it.isWhitespace() || it == '-' } }
+
+        return (words + joined).firstOrNull { word ->
+            word.length == CODE_LENGTH && word.all { it in ALPHABET } && word.any { it.isDigit() }
+        }
+    }
+
     /** Text for e-mails and messages. */
     fun inviteText(teacherName: String, url: String, code: String): String =
         "You're invited to the dance courses of $teacherName on 2 Tiempo.\n\n" +

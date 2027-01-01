@@ -91,18 +91,29 @@ struct JoinTeacherSheet: View {
     }
 }
 
-/// Type in (or paste) the code or link a teacher shared.
+/// Scan the code a teacher shows, or type in (or paste) the code or link they shared.
 struct JoinTeacherCodeSheet: View {
     @Environment(\.dismiss) private var dismiss
 
     let onCode: (String) -> Void
 
     @State private var text = ""
+    @State private var scanning = false
+    @State private var scanned: String?
 
     var body: some View {
         let code = JoinLinks.shared.codeFrom(text: text)
         NavigationStack {
             Form {
+                Section {
+                    Button { scanning = true } label: {
+                        Label("Scan code with camera", systemImage: "qrcode.viewfinder")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
+                }
                 Section {
                     TextField("Code or link, e.g. ABCD2345", text: $text)
                         .textInputAutocapitalization(.characters)
@@ -110,7 +121,7 @@ struct JoinTeacherCodeSheet: View {
                         .onSubmit { if let code { onCode(code) } }
                 } footer: {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("Enter the code or paste the link your teacher sent you. You then see their courses in your schedule.")
+                        Text("Or enter the code or link your teacher sent you. You then see their courses in your schedule.")
                         if !text.isEmpty && code == nil {
                             Text("Codes have 8 letters and digits").foregroundStyle(.red)
                         }
@@ -124,6 +135,14 @@ struct JoinTeacherCodeSheet: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Continue") { if let code { onCode(code) } }
                         .disabled(code == nil)
+                }
+            }
+            .fullScreenCover(isPresented: $scanning, onDismiss: {
+                if let scanned { onCode(scanned) }
+            }) {
+                InviteScannerView { code in
+                    scanned = code
+                    scanning = false
                 }
             }
         }

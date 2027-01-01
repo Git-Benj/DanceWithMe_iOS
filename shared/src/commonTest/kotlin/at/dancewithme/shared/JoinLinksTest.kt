@@ -39,6 +39,26 @@ class JoinLinksTest {
     }
 
     @Test
+    fun scanFindsTheWrittenCode() {
+        assertEquals("ABCD2345", JoinLinks.codeFromScan("Invite students\nABCD2345\nShare link"))
+        assertEquals("ABCD2345", JoinLinks.codeFromScan("Your code: ABCD2345."))
+        assertEquals("ABCD2345", JoinLinks.codeFromScan("A B C D 2 3 4 5"))
+        assertEquals("ABCD2345", JoinLinks.codeFromScan("ABCD-2345"))
+        assertEquals("ABCD2345", JoinLinks.codeFromScan("https://dance.example.org/join/ABCD2345"))
+    }
+
+    @Test
+    fun scanIgnoresOtherText() {
+        assertNull(JoinLinks.codeFromScan(""))
+        assertNull(JoinLinks.codeFromScan("Dear STUDENTS, welcome"))
+        assertNull(JoinLinks.codeFromScan("Dear\nSTUDENTS\nABCD2340"))
+        assertNull(JoinLinks.codeFromScan("students\nschedule"))
+        assertNull(JoinLinks.codeFromScan("ABCD23456"))
+        // 0, O, 1, I and L are never in a code: misread
+        assertNull(JoinLinks.codeFromScan("ABCD2340"))
+    }
+
+    @Test
     fun inviteTextContainsLinkAndCode() {
         val text = JoinLinks.inviteText("Ana", "https://x.org/join/ABCD2345", "ABCD2345")
         assertTrue("courses of Ana on 2 Tiempo" in text)
