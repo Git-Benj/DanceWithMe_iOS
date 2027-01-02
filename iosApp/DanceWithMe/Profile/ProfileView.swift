@@ -122,6 +122,8 @@ struct ProfileView: View {
                 Section {
                     Button("Delete account", role: .destructive) { showDeleteAccount = true }
                 }
+
+                LegalLinksSection()
             }
             .navigationTitle("Profile")
             .refreshable {

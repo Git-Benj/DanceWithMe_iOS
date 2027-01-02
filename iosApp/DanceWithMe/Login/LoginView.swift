@@ -87,6 +87,7 @@ private struct LoginForm: View {
                     Button("No account yet? Create one", action: onShowRegister)
                 }
             }
+            LegalConsentSection()
         }
     }
 
@@ -163,6 +164,7 @@ private struct RegisterForm: View {
                 .disabled(busy || !canSubmit)
                 Button("Already have an account? Log in", action: onShowLogin)
             }
+            LegalConsentSection()
         }
     }
 

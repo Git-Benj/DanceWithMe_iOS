@@ -103,9 +103,11 @@ struct MetronomeView: View {
     /// the song's BPM (times the speed) when opened from the music player
     var bpm: Double
     var showsTempoControl = true
+    /// below the video: smaller picture and button, the player shows the BPM
+    var compact = false
 
     var body: some View {
-        VStack(spacing: 24) {
+        VStack(spacing: compact ? 12 : 24) {
             HStack {
                 Picker("Rhythm", selection: $engine.mode) {
                     ForEach(MetronomeEngine.Mode.allCases) { Text($0.rawValue).tag($0) }
@@ -125,10 +127,13 @@ struct MetronomeView: View {
                     ClaveRing(pulse: engine.pulse)
                 }
             }
-            .frame(height: 220)
+            .scaleEffect(compact ? 0.65 : 1)
+            .frame(height: compact ? 145 : 220)
 
-            Text("\(Int(engine.bpm.rounded())) BPM")
-                .font(.system(size: 34, weight: .bold, design: .rounded))
+            if !compact {
+                Text("\(Int(engine.bpm.rounded())) BPM")
+                    .font(.system(size: 34, weight: .bold, design: .rounded))
+            }
             if showsTempoControl {
                 Slider(value: $engine.bpm, in: 40...250, step: 1)
             }
@@ -138,7 +143,7 @@ struct MetronomeView: View {
             } label: {
                 Image(systemName: engine.running ? "stop.fill" : "play.fill")
                     .font(.title)
-                    .frame(width: 72, height: 72)
+                    .frame(width: compact ? 56 : 72, height: compact ? 56 : 72)
                     .background(Circle().fill(Palette.accent))
                     .foregroundStyle(.white)
             }
