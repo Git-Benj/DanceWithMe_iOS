@@ -15,6 +15,7 @@ struct ProfileView: View {
     @State private var hasPhoto = false
     @State private var confirmLogout = false
     @State private var showDeleteAccount = false
+    @State private var showBlocked = false
     @State private var signOff: Course?
     @State private var switching = false
     @State private var sheet: TeacherSheet?
@@ -60,7 +61,9 @@ struct ProfileView: View {
 
                 if !messages.isEmpty {
                     Section("Messages") {
-                        ForEach(messages) { MessageRow(message: $0) }
+                        ForEach(messages) { message in
+                            MessageRow(message: message) { Task { await reload() } }
+                        }
                     }
                 }
 
@@ -120,6 +123,10 @@ struct ProfileView: View {
                 }
 
                 Section {
+                    Button("Blocked people") { showBlocked = true }
+                }
+
+                Section {
                     Button("Delete account", role: .destructive) { showDeleteAccount = true }
                 }
 
@@ -152,6 +159,7 @@ struct ProfileView: View {
                 Text("You can sign up again any time from the Schedule.")
             }
             .sheet(isPresented: $showDeleteAccount) { DeleteAccountView() }
+            .sheet(isPresented: $showBlocked, onDismiss: { Task { await reload() } }) { BlockedPeopleView() }
             .sheet(item: $sheet) { which in
                 switch which {
                 case .courses: MyCoursesView()
@@ -161,6 +169,12 @@ struct ProfileView: View {
                 }
             }
         }
+    }
+
+    /// after blocking or unblocking someone
+    private func reload() async {
+        await loadCourses()
+        await loadMessages()
     }
 
     private func loadCourses() async {
@@ -269,6 +283,7 @@ private struct OwnPhoto: View {
 /// A message from a teacher; new ones (unread when the tab opened) stand out.
 private struct MessageRow: View {
     let message: InboxMessage
+    let onBlocked: () -> Void
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
@@ -283,6 +298,7 @@ private struct MessageRow: View {
                 }
                 Text(message.text).font(.body)
             }
+            PersonMenu(userId: message.fromId?.value, name: message.from, messageId: message.id, onBlocked: onBlocked)
         }
         .listRowBackground(message.read ? nil : Palette.accent.opacity(0.12))
     }

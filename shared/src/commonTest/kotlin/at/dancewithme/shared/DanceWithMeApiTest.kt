@@ -65,6 +65,50 @@ class DanceWithMeApiTest {
     }
 
     @Test
+    fun theTermsAreAskedUntilTheyAreAccepted() = runTest {
+        val store = MemoryStore()
+        fun user(accepted: Boolean) = """{"id":7,"nickname":"Ana","email":"ana@x.at","role":"USER","termsAccepted":$accepted}"""
+        val (api, requests) = api(store) { request ->
+            when (request.url.encodedPath) {
+                "/api/auth/login" -> HttpStatusCode.OK to """{"token":"t1","expiresAt":"x","user":${user(false)}}"""
+                "/api/auth/me/terms" -> HttpStatusCode.OK to user(true)
+                else -> HttpStatusCode.NotFound to "{}"
+            }
+        }
+        api.login("ana@x.at", "secret")
+        assertTrue(api.session!!.mustAcceptTerms)
+        api.acceptTerms()
+        assertEquals(HttpMethod.Put, requests.last().method)
+        assertFalse(api.session!!.mustAcceptTerms)
+        assertEquals(true, StoredSession.fromJson(store.json)?.termsAccepted)
+        // older servers do not send the field and do not ask
+        assertFalse(StoredSession("a@x.at", "s", "t", 7, "Ana", "USER").mustAcceptTerms)
+    }
+
+    @Test
+    fun reportsAndBlocks() = runTest {
+        val (api, requests) = api(MemoryStore()) { request ->
+            when (request.url.encodedPath) {
+                "/api/auth/login" -> HttpStatusCode.OK to loginJson("t1")
+                "/api/reports" -> HttpStatusCode.Created to ""
+                "/api/blocks/2" -> HttpStatusCode.NoContent to ""
+                "/api/blocks" -> HttpStatusCode.OK to """[{"id":2,"nickname":"Benj"}]"""
+                else -> HttpStatusCode.NotFound to "{}"
+            }
+        }
+        api.login("ana@x.at", "secret")
+        api.report(userId = 2, messageId = 50, reason = ReportReason.HATE, details = "  bad  ")
+        val body = requests.last().body.toByteArray().decodeToString()
+        listOf("\"messageId\":50", "\"reason\":\"HATE\"", "\"details\":\"bad\"").forEach { assertTrue(it in body, body) }
+        api.block(2)
+        assertEquals(HttpMethod.Put, requests.last().method)
+        assertEquals(listOf(BlockedPerson(2, "Benj")), api.blockedPeople())
+        api.unblock(2)
+        assertEquals(HttpMethod.Delete, requests.last().method)
+        assertNull(Moderation.request(2, null, ReportReason.SPAM, "   ").details)
+    }
+
+    @Test
     fun songsComeFromTheServerWithoutDuplicates() = runTest {
         val store = MemoryStore(StoredSession("ana@x.at", "secret", "t1", 7, "Ana", "USER").toJson())
         val (api, requests) = api(store) { request ->

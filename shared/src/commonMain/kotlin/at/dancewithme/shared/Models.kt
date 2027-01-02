@@ -28,7 +28,9 @@ data class AuthUser(
     /** false for accounts that only use Google; null from older servers */
     val hasPassword: Boolean? = null,
     /** teacher tools shown (switched in the Profile tab) */
-    val teacherMode: Boolean = false
+    val teacherMode: Boolean = false,
+    /** terms of use accepted; null from older servers, which do not ask */
+    val termsAccepted: Boolean? = null
 )
 
 @Serializable

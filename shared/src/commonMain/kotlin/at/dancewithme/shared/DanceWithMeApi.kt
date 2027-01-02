@@ -109,6 +109,7 @@ class DanceWithMeApi(
                         role = me.role,
                         teacherMode = me.teacherMode,
                         hasPassword = me.hasPassword,
+                        termsAccepted = me.termsAccepted,
                         email = me.email ?: saved.email
                     )
                     loggedIn(updated)
@@ -175,7 +176,8 @@ class DanceWithMeApi(
                 role = response.user.role,
                 provider = provider,
                 teacherMode = response.user.teacherMode,
-                hasPassword = response.user.hasPassword
+                hasPassword = response.user.hasPassword,
+                termsAccepted = response.user.termsAccepted
             )
         )
     }
@@ -214,6 +216,13 @@ class DanceWithMeApi(
     suspend fun setTeacherMode(enabled: Boolean) {
         val me: AuthUser = call(HttpMethod.Put, "auth/me/teacher-mode", TeacherModeRequest(enabled))
         session?.let { loggedIn(it.copy(role = me.role, teacherMode = me.teacherMode)) }
+    }
+
+    /** The user accepted the terms of use. The server remembers it for all devices. */
+    @Throws(Exception::class)
+    suspend fun acceptTerms() {
+        val me: AuthUser = call(HttpMethod.Put, "auth/me/terms")
+        session?.let { loggedIn(it.copy(termsAccepted = me.termsAccepted)) }
     }
 
     private fun loggedIn(newSession: StoredSession) {
@@ -388,6 +397,29 @@ class DanceWithMeApi(
     @Throws(Exception::class)
     suspend fun markMessagesRead() {
         call<Unit>(HttpMethod.Post, "messages/read")
+    }
+
+    // ---------------------------------------------------------------- reporting and blocking
+
+    /** [messageId] = a message of the own inbox; without it the person is reported */
+    @Throws(Exception::class)
+    suspend fun report(userId: Long, messageId: Long?, reason: ReportReason, details: String) {
+        call<Unit>(HttpMethod.Post, "reports", Moderation.request(userId, messageId, reason, details))
+    }
+
+    /** the people the user blocked */
+    @Throws(Exception::class)
+    suspend fun blockedPeople(): List<BlockedPerson> = call(HttpMethod.Get, "blocks")
+
+    /** Ends all contact with a person; the server also deletes course sign-ups between the two. */
+    @Throws(Exception::class)
+    suspend fun block(userId: Long) {
+        call<Unit>(HttpMethod.Put, "blocks/$userId")
+    }
+
+    @Throws(Exception::class)
+    suspend fun unblock(userId: Long) {
+        call<Unit>(HttpMethod.Delete, "blocks/$userId")
     }
 
     // ---------------------------------------------------------------- teacher
