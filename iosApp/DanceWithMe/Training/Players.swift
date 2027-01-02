@@ -3,7 +3,8 @@ import SwiftUI
 import WebKit
 
 /// Plays a training song with speed control and the dancer's count (1–8) from the song's tempo.
-/// The metronome button shows the metronome in place of the video (the song keeps playing).
+/// The metronome button shows the metronome below the video. The video always stays visible:
+/// YouTube does not allow a song to play from a hidden player.
 struct MusicPlayerSheet: View {
     @Environment(\.dismiss) private var dismiss
 
@@ -23,17 +24,20 @@ struct MusicPlayerSheet: View {
                     .font(.footnote)
                     .foregroundStyle(.secondary)
 
-                ZStack {
-                    // hidden, not removed, while the metronome shows: the song keeps playing
-                    YouTubePlayerView(videoId: track.videoId, model: player)
-                        .aspectRatio(16 / 9, contentMode: .fit)
-                        .clipShape(RoundedRectangle(cornerRadius: 12))
-                        .opacity(showMetronome ? 0 : 1)
-                    if showMetronome {
-                        MetronomeView(bpm: Double(tempo.bpm) * speed, showsTempoControl: false)
+                if !showMetronome { Spacer(minLength: 0) }
+                // one player for both layouts, so the song keeps playing when the metronome opens
+                YouTubePlayerView(videoId: track.videoId, model: player)
+                    .aspectRatio(16 / 9, contentMode: .fit)
+                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                    .layoutPriority(1)
+                if showMetronome {
+                    // scrolls on small iPhones instead of squeezing the video
+                    ScrollView {
+                        MetronomeView(bpm: Double(tempo.bpm) * speed, showsTempoControl: false, compact: true)
                     }
+                } else {
+                    Spacer(minLength: 0)
                 }
-                .frame(maxHeight: .infinity)
 
                 if tempo.setByTeacher && !showMetronome {
                     HStack {
@@ -62,11 +66,11 @@ struct MusicPlayerSheet: View {
                     Button {
                         showMetronome.toggle()
                     } label: {
-                        Image(systemName: showMetronome ? "play.rectangle" : "metronome")
+                        Image(systemName: showMetronome ? "metronome.fill" : "metronome")
                             .font(.title2)
                     }
                     .buttonStyle(.bordered)
-                    .accessibilityLabel(showMetronome ? "Show video" : "Metronome")
+                    .accessibilityLabel(showMetronome ? "Hide metronome" : "Metronome")
                 }
             }
             .padding()
