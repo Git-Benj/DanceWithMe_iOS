@@ -24,7 +24,7 @@ struct DanceWithMeApp: App {
     }
 }
 
-/// Splash while the saved login is checked, then login or the app.
+/// Splash while the saved login is checked, then login, the terms of use (once) or the app.
 struct RootView: View {
     @EnvironmentObject private var app: AppModel
 
@@ -32,9 +32,13 @@ struct RootView: View {
         ZStack(alignment: .bottom) {
             switch app.authState {
             case let loggedIn as AuthState.LoggedIn:
-                MainTabView()
-                    // after logging in as someone else no old data is shown
-                    .id(loggedIn.session.userId)
+                if loggedIn.session.mustAcceptTerms {
+                    TermsView()
+                } else {
+                    MainTabView()
+                        // after logging in as someone else no old data is shown
+                        .id(loggedIn.session.userId)
+                }
             case let loggedOut as AuthState.LoggedOut:
                 LoginView(notice: loggedOut.message)
             default:

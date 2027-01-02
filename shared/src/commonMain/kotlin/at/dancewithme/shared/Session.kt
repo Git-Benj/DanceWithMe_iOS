@@ -17,8 +17,13 @@ data class StoredSession(
     /** null = saved by an older version: then on for teachers and admins */
     val teacherMode: Boolean? = null,
     /** false if the account only uses Google; null = saved by an older version */
-    val hasPassword: Boolean? = null
+    val hasPassword: Boolean? = null,
+    /** null = unknown (saved by an older app version, or an older server) */
+    val termsAccepted: Boolean? = null
 ) {
+    /** The app asks for the terms of use before anything else. */
+    val mustAcceptTerms: Boolean get() = termsAccepted == false
+
     val isGoogle: Boolean get() = provider == PROVIDER_GOOGLE
 
     /** Deleting the account asks for the password, if it has one. */

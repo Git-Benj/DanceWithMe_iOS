@@ -35,14 +35,14 @@ struct CourseDetailsSheet: View {
                 }
 
                 Section("Teacher") {
-                    PersonRow(userId: slot.teacherId?.value, name: slot.teacher ?? "To be announced")
+                    PersonRow(userId: slot.teacherId?.value, name: slot.teacher ?? "To be announced", onBlocked: closeAfterBlock)
                 }
 
                 let assistants = slot.assistantList
                 if !assistants.isEmpty {
                     Section(assistants.count == 1 ? "Assistant" : "Assistants") {
                         ForEach(Array(assistants.enumerated()), id: \.offset) { _, person in
-                            PersonRow(userId: person.id?.value, name: person.name)
+                            PersonRow(userId: person.id?.value, name: person.name, onBlocked: closeAfterBlock)
                         }
                     }
                 }
@@ -85,6 +85,12 @@ struct CourseDetailsSheet: View {
         }
     }
 
+    /// the course is gone from the schedule, or has other people now
+    private func closeAfterBlock() {
+        onChanged()
+        dismiss()
+    }
+
     private func signUp() async {
         busy = true
         defer { busy = false }
@@ -113,11 +119,14 @@ struct CourseDetailsSheet: View {
 struct PersonRow: View {
     let userId: Int64?
     let name: String
+    var onBlocked: () -> Void = {}
 
     var body: some View {
         HStack(spacing: 12) {
             PersonAvatar(userId: userId, name: name, size: 56)
             Text(name)
+            Spacer()
+            PersonMenu(userId: userId, name: name, onBlocked: onBlocked)
         }
     }
 }
@@ -182,7 +191,8 @@ struct CourseStudentsSection: View {
         .sheet(item: $opened) { student in
             StudentDetailsSheet(
                 student: MyCourses.shared.ofCourse(courseId: courseId, courseName: courseName, student: currentVersion(of: student)),
-                onPaid: { _, paid in setPaid(userId: student.userId, paid: paid) }
+                onPaid: { _, paid in setPaid(userId: student.userId, paid: paid) },
+                onBlocked: { students = students?.filter { $0.userId != student.userId } }
             )
         }
         .sheet(isPresented: $writing) {

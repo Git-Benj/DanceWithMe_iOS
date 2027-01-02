@@ -61,9 +61,11 @@ struct MyStudentsView: View {
             .refreshable { await load() }
             .task { await load() }
             .sheet(item: $opened) { student in
-                StudentDetailsSheet(student: student) { courseId, paid in
-                    await setPaid(userId: student.userId, courseId: courseId, paid: paid)
-                }
+                StudentDetailsSheet(
+                    student: student,
+                    onPaid: { courseId, paid in await setPaid(userId: student.userId, courseId: courseId, paid: paid) },
+                    onBlocked: { Task { await load() } }
+                )
             }
             .sheet(isPresented: $writing) {
                 SendMessageSheet(courseId: nil, userId: nil, to: "All your students")
@@ -108,21 +110,23 @@ struct StudentDetailsSheet: View {
     @State var student: MyCourses.Student
     /// saves the tick; false = it failed
     let onPaid: (Int64, Bool) async -> Bool
+    let onBlocked: () -> Void
 
     @State private var writing = false
     @State private var saving: Int64?
 
-    init(student: MyCourses.Student, onPaid: @escaping (Int64, Bool) async -> Bool) {
+    init(student: MyCourses.Student, onPaid: @escaping (Int64, Bool) async -> Bool, onBlocked: @escaping () -> Void) {
         _student = State(initialValue: student)
         self.onPaid = onPaid
+        self.onBlocked = onBlocked
     }
 
     /// for the course sheet, where saving happens there
-    init(student: MyCourses.Student, onPaid: @escaping (Int64, Bool) -> Void) {
+    init(student: MyCourses.Student, onPaid: @escaping (Int64, Bool) -> Void, onBlocked: @escaping () -> Void) {
         self.init(student: student, onPaid: { courseId, paid in
             onPaid(courseId, paid)
             return true
-        })
+        }, onBlocked: onBlocked)
     }
 
     var body: some View {
@@ -170,6 +174,12 @@ struct StudentDetailsSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } }
+                ToolbarItem(placement: .primaryAction) {
+                    PersonMenu(userId: student.userId, name: student.nickname) {
+                        dismiss()
+                        onBlocked()
+                    }
+                }
             }
             .sheet(isPresented: $writing) {
                 SendMessageSheet(courseId: nil, userId: student.userId, to: student.nickname)
