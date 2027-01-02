@@ -108,6 +108,7 @@ class DanceWithMeApi(
                         nickname = me.nickname,
                         role = me.role,
                         teacherMode = me.teacherMode,
+                        hasPassword = me.hasPassword,
                         email = me.email ?: saved.email
                     )
                     loggedIn(updated)
@@ -173,7 +174,8 @@ class DanceWithMeApi(
                 nickname = response.user.nickname,
                 role = response.user.role,
                 provider = provider,
-                teacherMode = response.user.teacherMode
+                teacherMode = response.user.teacherMode,
+                hasPassword = response.user.hasPassword
             )
         )
     }
@@ -192,6 +194,18 @@ class DanceWithMeApi(
                 }
             }
         }
+        clearLocal(null)
+    }
+
+    /**
+     * Deletes the account at the server and the login saved on the phone.
+     * If the server refuses (e.g. wrong password), the user stays logged in.
+     *
+     * [password] is required if the account has one ([StoredSession.needsPasswordToDelete]).
+     */
+    @Throws(Exception::class)
+    suspend fun deleteAccount(password: String?) {
+        call<Unit>(HttpMethod.Delete, "auth/me", DeleteAccountRequest(password))
         clearLocal(null)
     }
 

@@ -15,9 +15,14 @@ data class StoredSession(
     val role: String,
     val provider: String = PROVIDER_PASSWORD,
     /** null = saved by an older version: then on for teachers and admins */
-    val teacherMode: Boolean? = null
+    val teacherMode: Boolean? = null,
+    /** false if the account only uses Google; null = saved by an older version */
+    val hasPassword: Boolean? = null
 ) {
     val isGoogle: Boolean get() = provider == PROVIDER_GOOGLE
+
+    /** Deleting the account asks for the password, if it has one. */
+    val needsPasswordToDelete: Boolean get() = hasPassword ?: !isGoogle
 
     /** Teacher mode, switched in the Profile tab: shows the teacher tools. */
     val teacherModeOn: Boolean get() = teacherMode ?: Roles.isTeacher(role)

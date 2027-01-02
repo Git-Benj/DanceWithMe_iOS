@@ -23,6 +23,7 @@ Swift lässt sich nur auf einem Mac bauen; das erledigt die CI (`.github/workflo
 - `AppModel.swift`: hält `DanceWithMeApi`, Login-Zustand, offenen Tab, Einladungscode aus Links (`dancewithme://join/<Code>`), Hinweise (Toast)
 - `Support/KeychainStore.swift`: Login im Schlüsselbund (`SessionStore` aus `shared`)
 - `Schedule/`, `Training/`, `Profile/`, `Teacher/`: die Bildschirme wie in der Android-App
+- Konto löschen: `Profile/DeleteAccountView.swift`, `DanceWithMeApi.deleteAccount` (`DELETE /api/auth/me`; mit Passwort, außer bei reinen Google-Konten).
 - Songs der Playlists kommen vom Server (`GET /api/training/playlists/{id}/songs`); die App hat keinen YouTube-Schlüssel, weil ihr Build öffentlich ist.
 - Tanzstile (Name, Beschreibung, Reihenfolge) kommen vom Server (`Training.stylesOf`), `defaultStyles` nur bis zur Antwort.
 - `Schedule/InviteScannerView.swift`: Kamera liest QR-Code oder geschriebenen Einladungscode (VisionKit, nur auf echten iPhones, nicht im Simulator).

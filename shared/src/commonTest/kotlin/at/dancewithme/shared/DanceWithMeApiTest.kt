@@ -3,13 +3,16 @@ package at.dancewithme.shared
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.request.HttpRequestData
+import io.ktor.client.engine.mock.toByteArray
 import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -114,6 +117,60 @@ class DanceWithMeApiTest {
         val state = assertIs<AuthState.LoggedOut>(api.state)
         assertEquals("Please sign in with Google again.", state.message)
         assertNull(store.json)
+    }
+
+    @Test
+    fun deletingTheAccountSendsThePasswordAndForgetsTheLogin() = runTest {
+        val store = MemoryStore()
+        val (api, requests) = api(store) { request ->
+            if (request.url.encodedPath == "/api/auth/login") HttpStatusCode.OK to loginJson("t1")
+            else HttpStatusCode.NoContent to ""
+        }
+        api.login("ana@x.at", "secret")
+        api.deleteAccount("secret")
+
+        val sent = requests.last()
+        assertEquals(HttpMethod.Delete, sent.method)
+        assertEquals("https://example.org/api/auth/me", sent.url.toString())
+        assertEquals("Bearer t1", sent.headers[HttpHeaders.Authorization])
+        assertEquals("""{"password":"secret"}""", sent.body.toByteArray().decodeToString())
+        assertEquals(AuthState.LoggedOut(), api.state)
+        assertNull(api.session)
+        assertNull(store.json)
+    }
+
+    @Test
+    fun wrongPasswordKeepsTheAccountAndTheLogin() = runTest {
+        val store = MemoryStore()
+        val (api, _) = api(store) { request ->
+            if (request.url.encodedPath == "/api/auth/login") HttpStatusCode.OK to loginJson("t1")
+            else HttpStatusCode.Forbidden to """{"status":403,"message":"Wrong password"}"""
+        }
+        api.login("ana@x.at", "secret")
+        val error = assertFailsWith<ApiException> { api.deleteAccount("nope") }
+        assertEquals("Wrong password", error.message)
+        assertIs<AuthState.LoggedIn>(api.state)
+        assertEquals("t1", StoredSession.fromJson(store.json)?.token)
+    }
+
+    @Test
+    fun onlyAccountsWithAPasswordAreAskedForIt() = runTest {
+        val (api, requests) = api(MemoryStore()) { request ->
+            if (request.url.encodedPath == "/api/auth/google") HttpStatusCode.OK to
+                """{"token":"g1","expiresAt":"x","user":{"id":7,"nickname":"Ana","email":"ana@x.at","google":true,"hasPassword":false}}"""
+            else HttpStatusCode.NoContent to ""
+        }
+        api.loginWithGoogle("id-token")
+        assertFalse(api.session!!.needsPasswordToDelete)
+        api.deleteAccount(null)
+        assertEquals("{}", requests.last().body.toByteArray().decodeToString())
+
+        val google = StoredSession("a@b.at", "", "t", 1, "A", "USER", StoredSession.PROVIDER_GOOGLE)
+        // logged in with Google, but the account also has a password
+        assertTrue(google.copy(hasPassword = true).needsPasswordToDelete)
+        // logins saved by older versions: by the kind of login
+        assertFalse(google.needsPasswordToDelete)
+        assertTrue(google.copy(provider = StoredSession.PROVIDER_PASSWORD).needsPasswordToDelete)
     }
 
     @Test
