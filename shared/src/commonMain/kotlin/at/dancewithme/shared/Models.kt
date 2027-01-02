@@ -25,12 +25,18 @@ data class AuthUser(
     val email: String? = null,
     val role: String = "USER",
     val google: Boolean = false,
+    /** false for accounts that only use Google; null from older servers */
+    val hasPassword: Boolean? = null,
     /** teacher tools shown (switched in the Profile tab) */
     val teacherMode: Boolean = false
 )
 
 @Serializable
 data class TeacherModeRequest(val enabled: Boolean)
+
+/** [password] = null for accounts that only use Google */
+@Serializable
+data class DeleteAccountRequest(val password: String?)
 
 @Serializable
 data class LoginResponse(

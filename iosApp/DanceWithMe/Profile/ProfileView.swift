@@ -2,7 +2,7 @@ import PhotosUI
 import Shared
 import SwiftUI
 
-/// Own photo and name, teacher mode, messages from teachers, own courses, event reminders, log out.
+/// Own photo and name, teacher mode, messages from teachers, own courses, event reminders, log out, delete account.
 struct ProfileView: View {
     @EnvironmentObject private var app: AppModel
     @ObservedObject private var reminders = EventReminders.shared
@@ -14,6 +14,7 @@ struct ProfileView: View {
     @State private var uploading = false
     @State private var hasPhoto = false
     @State private var confirmLogout = false
+    @State private var showDeleteAccount = false
     @State private var signOff: Course?
     @State private var switching = false
     @State private var sheet: TeacherSheet?
@@ -117,6 +118,10 @@ struct ProfileView: View {
                 Section {
                     Button("Log out", role: .destructive) { confirmLogout = true }
                 }
+
+                Section {
+                    Button("Delete account", role: .destructive) { showDeleteAccount = true }
+                }
             }
             .navigationTitle("Profile")
             .refreshable {
@@ -144,6 +149,7 @@ struct ProfileView: View {
             } message: {
                 Text("You can sign up again any time from the Schedule.")
             }
+            .sheet(isPresented: $showDeleteAccount) { DeleteAccountView() }
             .sheet(item: $sheet) { which in
                 switch which {
                 case .courses: MyCoursesView()
